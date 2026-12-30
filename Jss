@@ -1,0 +1,96 @@
+const $ = s => document.querySelector(s);
+const img = id => `https://images.unsplash.com/photo-${id}?w=600&q=80`;
+
+// Edit services here. Set "video" to an .mp4 path or a YouTube embed URL.
+const services = [
+  { name: 'AI Promotion Work', demo: 'AI Promotion Work', icon: '📣', img: img('1611162617474-5b21e879e113'), video: '',
+    text: 'Creative AI-powered promotional content and digital marketing solutions.',
+    items: ['AI promo videos and graphics', 'Social media content', 'Campaign planning for Facebook, Instagram, YouTube and TikTok'] },
+  { name: 'Website Development', demo: 'Website Development', icon: '💻', img: img('1460925895917-afdab827c52f'), video: '',
+    text: 'Modern, responsive and professional websites.',
+    items: ['Business and portfolio websites', 'Mobile-friendly design', 'Deployment and setup'] },
+  { name: 'AI Chatbots', demo: 'AI Chatbot Demo', icon: '🤖', img: img('1485827404703-89b55fcc595e'), video: '',
+    text: 'Intelligent chatbot solutions for better communication.',
+    items: ['Website and messaging chatbots', 'FAQ and lead capture flows', 'Training on your business information'] },
+  { name: 'Online Course Creation', demo: 'Online Course Demo', icon: '🎓', img: img('1501504905252-473c47e087f8'), video: '',
+    text: 'Professional course design and e-learning platforms.',
+    items: ['Course outline and lesson design', 'Video lessons and quizzes', 'E-learning platform setup'] }
+];
+
+$('#cards').innerHTML = services.map((s, i) => `
+  <article class="glass card p-3 text-center">
+    <div class="ph h-36">${s.icon}<img src="${s.img}" alt="${s.name}"></div>
+    <span class="relative -mt-6 mx-auto w-12 h-12 grid place-items-center rounded-full bg-[#E61E6E] text-xl shadow-[0_0_20px_#E61E6E]">${s.icon}</span>
+    <h3 class="head gold uppercase my-3">${s.name}</h3>
+    <p class="text-sm grow">${s.text}</p>
+    <button class="btn pbtn mx-auto my-4" data-service="${i}">Learn More →</button>
+  </article>`).join('');
+
+$('#videos').innerHTML = services.map((s, i) => `
+  <button class="glass card p-2 !border-[#E61E6E]" data-video="${i}">
+    <span class="ph h-44 w-full"><img src="${s.img}" alt=""><span class="relative w-14 h-14 grid place-items-center rounded-full bg-black/70 border-2 border-[#F5C542] text-[#F5C542] text-xl shadow-[0_0_25px_#F5C542]">▶</span></span>
+    <span class="head text-white text-sm py-3">▶ ${s.demo}</span>
+  </button>`).join('');
+
+// Broken image: try the fallback once, then show the gradient behind it.
+document.querySelectorAll('.ph img').forEach(el => {
+  const fail = () => {
+    if (el.dataset.fallback) { el.src = el.dataset.fallback; delete el.dataset.fallback; }
+    else el.remove();
+  };
+  el.addEventListener('error', fail);
+  if (el.complete && !el.naturalWidth) fail();
+});
+
+const modal = $('#modal');
+const open = html => { $('#body').innerHTML = html; modal.showModal(); };
+modal.addEventListener('close', () => $('#body').innerHTML = ''); // stops video
+$('#close').onclick = () => modal.close();
+
+const quoteForm = (chosen = '') => `
+  <h3 class="sub">Get a Quote</h3>
+  <form id="quote">
+    <input class="field" name="client" placeholder="Your name" required>
+    <select class="field" name="service">${services.map(s => `<option ${s.name === chosen ? 'selected' : ''}>${s.name}</option>`).join('')}</select>
+    <textarea class="field" name="message" rows="4" placeholder="Tell us about your project" required></textarea>
+    <div class="flex flex-wrap gap-3 mt-4">
+      <button class="btn pbtn" value="whatsapp">Send on WhatsApp</button>
+      <button class="btn gbtn" value="email">Send by Email</button>
+    </div>
+  </form>`;
+
+document.addEventListener('click', e => {
+  const b = e.target.closest('button, a');
+  if (!b) return;
+  if (b.dataset.service) {
+    const s = services[b.dataset.service];
+    const msg = encodeURIComponent(`Assalam o Alaikum, I want to order: ${s.name}`);
+    open(`<h3 class="sub">${s.name}</h3><p>${s.text}</p><ul class="checks my-4">${s.items.map(x => `<li>${x}</li>`).join('')}</ul>
+      <a class="btn pbtn" target="_blank" rel="noopener" href="https://wa.me/923074052637?text=${msg}">Order on WhatsApp</a>`);
+  }
+  if (b.dataset.video) {
+    const s = services[b.dataset.video];
+    const player = !s.video ? '<p class="py-12 text-center">Demo video coming soon.</p>'
+      : s.video.endsWith('.mp4') ? `<video src="${s.video}" controls autoplay class="w-full"></video>`
+      : `<iframe src="${s.video}" class="w-full aspect-video" allow="autoplay; fullscreen" allowfullscreen></iframe>`;
+    open(`<h3 class="sub">${s.demo}</h3>${player}`);
+  }
+  if ('quote' in b.dataset) open(quoteForm());
+});
+
+document.addEventListener('submit', e => {
+  e.preventDefault();
+  const d = new FormData(e.target);
+  const text = encodeURIComponent(`Name: ${d.get('client')}\nService: ${d.get('service')}\nMessage: ${d.get('message')}`);
+  if (e.submitter?.value === 'email') location.href = `mailto:mwglobal777@gmail.com?subject=Project%20Inquiry&body=${text}`;
+  else window.open(`https://wa.me/923074052637?text=${text}`, '_blank', 'noopener');
+});
+
+const menu = $('#menu'), burger = $('#burger');
+burger.onclick = () => burger.setAttribute('aria-expanded', menu.classList.toggle('open'));
+menu.onclick = () => { menu.classList.remove('open'); burger.setAttribute('aria-expanded', false); };
+
+const io = new IntersectionObserver(list => list.forEach(x => {
+  if (x.isIntersecting) { x.target.classList.add('in'); io.unobserve(x.target); }
+}), { threshold: 0.08 });
+document.querySelectorAll('.title, #cards, #videos, #about > article').forEach(el => { el.classList.add('reveal'); io.observe(el); });
